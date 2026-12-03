@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar usuário | SIGO{% endblock %}
+
+{% block content %}
+    <section class="cabecalho-pagina cabecalho-cadastro">
+        <div>
+            <span class="rotulo-superior">ADMINISTRAÇÃO</span>
+            <h1>Editar usuário</h1>
+            <p>Atualize os dados do usuário e suas permissões.</p>
+        </div>
+    </section>
+
+    <article class="cartao cartao-formulario cartao-cadastro">
+        <form method="post" class="formulario-compras formulario-editar-usuario">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alerta">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="grade-formulario">
+                <div class="grupo-campo">
+                    <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <small class="texto-erro">{{ form.username.errors|join:', ' }}</small>
+                    {% endif %}
+                </div>
+
+                <div class="grupo-campo">
+                    <label for="{{ form.nome.id_for_label }}">{{ form.nome.label }}</label>
+                    {{ form.nome }}
+                    {% if form.nome.errors %}
+                        <small class="texto-erro">{{ form.nome.errors|join:', ' }}</small>
+                    {% endif %}
+                </div>
+
+                <div class="grupo-campo">
+                    <label for="{{ form.sobrenome.id_for_label }}">{{ form.sobrenome.label }}</label>
+                    {{ form.sobrenome }}
+                    {% if form.sobrenome.errors %}
+                        <small class="texto-erro">{{ form.sobrenome.errors|join:', ' }}</small>
+                    {% endif %}
+                </div>
+
+                <div class="grupo-campo">
+                    <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <small class="texto-erro">{{ form.email.errors|join:', ' }}</small>
+                    {% endif %}
+                </div>
+
+                <div class="grupo-campo">
+                    <label for="{{ form.telefone.id_for_label }}">{{ form.telefone.label }}</label>
+                    {{ form.telefone }}
+                    {% if form.telefone.errors %}
+                        <small class="texto-erro">{{ form.telefone.errors|join:', ' }}</small>
+                    {% endif %}
+                </div>
+
+                <div class="grupo-campo">
+                    <label for="{{ form.perfil.id_for_label }}">{{ form.perfil.label }}</label>
+                    {{ form.perfil }}
+                    {% if form.perfil.errors %}
+                        <small class="texto-erro">{{ form.perfil.errors|join:', ' }}</small>
+                    {% endif %}
+                </div>
+
+                <div class="grupo-campo">
+                    <label for="{{ form.setor.id_for_label }}">{{ form.setor.label }}</label>
+                    {{ form.setor }}
+                    {% if form.setor.errors %}
+                        <small class="texto-erro">{{ form.setor.errors|join:', ' }}</small>
+                    {% endif %}
+                </div>
+
+                <div class="grupo-campo">
+                    <label>{{ form.obras_autorizadas.label }}</label>
+                    <div class="lista-obras-autorizadas-container">
+                        {{ form.obras_autorizadas }}
+                    </div>
+                    {% if form.obras_autorizadas.errors %}
+                        <small class="texto-erro">{{ form.obras_autorizadas.errors|join:', ' }}</small>
+                    {% endif %}
+                </div>
+
+                <div class="grupo-campo">
+                    <label for="{{ form.senha.id_for_label }}">{{ form.senha.label }}</label>
+                    {{ form.senha }}
+                    {% if form.senha.errors %}
+                        <small class="texto-erro">{{ form.senha.errors|join:', ' }}</small>
+                    {% endif %}
+                </div>
+
+                <div class="grupo-campo">
+                    <label class="rotulo-caixa-selecao" for="{{ form.ativo.id_for_label }}">
+                        {{ form.ativo.label }}
+                    </label>
+                    <label class="campo-caixa-selecao" for="{{ form.ativo.id_for_label }}">
+                        {{ form.ativo }}
+                        <span>Usuário ativo</span>
+                    </label>
+                    {% if form.ativo.errors %}
+                        <small class="texto-erro">{{ form.ativo.errors|join:', ' }}</small>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="acoes-finais">
+                <a href="{% url 'usuarios' %}" class="botao botao-secundario">CANCELAR</a>
+                <button type="submit" class="botao botao-primario">SALVAR ALTERAÇÕES</button>
+            </div>
+        </form>
+    </article>
+{% endblock %}

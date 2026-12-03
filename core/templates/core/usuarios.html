@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Usuários | SIGO
+{% endblock %}
+
+
+{% block content %}
+
+<section class="cabecalho-pagina">
+
+    <div>
+
+
+        <h1>Usuários</h1>
+
+        <p>Ultimos usúarios que entraram no site</p>
+
+    </div>
+
+    {% if is_admin %}
+
+    <a class="botao botao-primario" href="{% url 'novo_usuario' %}">+ USUÁRIO</a>
+
+    {% endif %}
+
+</section>
+
+
+<article class="cartao cartao-usuarios">
+    <div class="cartao-tabela">
+        <div class="cabecalho-secao">
+            <h2>Últimos usuários que entraram no site</h2>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Número</th>
+                    <th>E-mail</th>
+                    <th>Data de entrada</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in usuarios_rows %}
+                <tr>
+                    <td><b>{{ item.user.get_full_name|default:item.user.username }}</b></td>
+                    <td>{{ item.telefone|default:'—' }}</td>
+                    <td>{{ item.user.email|default:'—' }}</td>
+                    <td>{{ item.data_entrada }}</td>
+                    <td>
+                        {% if is_admin %}
+                        <div class="acoes-na-linha">
+                            <a class="tabela-link botao-sucesso"
+                                href="{% url 'editar_usuario' item.user.id %}">
+                                Editar
+                            </a>
+
+                            {% if item.user.id != request.user.id %}
+                            <form method="post" action="{% url 'excluir_usuario' item.user.id %}" class="formulario-na-linha">
+                                {% csrf_token %}
+                                <button class="excluir botao-perigo-acao" type="submit" onclick="return confirm('Excluir este usuário?');">
+                                    Excluir
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">Nenhum usuário cadastrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</article>
+
+{% endblock %}

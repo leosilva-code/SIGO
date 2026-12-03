@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Contato | SIGO{% endblock %}
+
+{% block content %}
+<div class="pagina-contato">
+	<section class="cabecalho-contato">
+		<h1>Contate-nos</h1>
+		<p>Entre em contato com a equipe SIGO para suporte, feedback ou parcerias</p>
+	</section>
+
+	{% if is_admin %}
+	<section class="cartao-formulario-contato cartao-mensagens-admin">
+		<h2>Mensagens recentes</h2>
+		<div class="lista-mensagens-admin">
+			{% for contato in contatos %}
+				<article class="mensagem-admin-item">
+					<div class="mensagem-admin-cabecalho">
+						<strong>{{ contato.nome }}</strong>
+						<small>{{ contato.email }} · {{ contato.get_assunto_display }}</small>
+					</div>
+					<p class="mensagem-admin-balao">{{ contato.mensagem }}</p>
+				</article>
+			{% empty %}
+				<p>Nenhuma mensagem recebida.</p>
+			{% endfor %}
+		</div>
+	</section>
+	{% endif %}
+
+	<section class="cartao-formulario-contato">
+		<form method="post" class="formulario-contato">
+			{% csrf_token %}
+			<div class="campo-contato">
+				{{ form.nome.errors }}
+				<label for="{{ form.nome.id_for_label }}">Nome Completo</label>
+				{{ form.nome }}
+			</div>
+			<div class="campo-contato">
+				{{ form.email.errors }}
+				<label for="{{ form.email.id_for_label }}">E-mail</label>
+				{{ form.email }}
+			</div>
+			<div class="campo-contato campo-contato-amplo">
+				{{ form.assunto.errors }}
+				<label for="{{ form.assunto.id_for_label }}">Assunto</label>
+				{{ form.assunto }}
+			</div>
+			<div class="campo-contato campo-contato-amplo">
+				{{ form.mensagem.errors }}
+				<label for="{{ form.mensagem.id_for_label }}">Mensagem</label>
+				{{ form.mensagem }}
+			</div>
+			<div class="envio-contato">
+				<button type="submit" class="botao botao-primario">Enviar mensagem</button>
+			</div>
+		</form>
+	</section>
+
+	<section class="grade-informacoes-contato" aria-label="Informações de contato">
+		<article class="informacao-contato">
+			<span class="icone-informacao-contato">☎</span>
+			<div><small>Telefone de atendimento</small><strong><a href="https://wa.me/5517992498149">(17) 99249-8149</a></strong><p>Fale diretamente com um especialista técnico</p></div>
+		</article>
+		<article class="informacao-contato">
+			<span class="icone-informacao-contato">✉</span>
+			<div><small>E-mail de suporte</small><strong><a href="mailto:sigo@comercial.com">sigo@comercial.com</a></strong><p>Retorno garantido em até 24 horas úteis</p></div>
+		</article>
+	</section>
+</div>
+
+{% endblock %}

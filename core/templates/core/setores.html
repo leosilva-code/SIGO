@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Setores | SIGO{% endblock %}
+
+{% block content %}
+<section class="cabecalho-pagina">
+    <div>
+        <span class="rotulo-superior">ADMINISTRAÇÃO</span>
+        <h1>Setores</h1>
+        <p>Cadastre e organize os setores da empresa.</p>
+    </div>
+    <a class="botao botao-primario" href="{% url 'novo_setor' %}">+ SETOR</a>
+</section>
+
+<form method="get" class="cartao-filtros filtro-fornecedores">
+    <div>
+        <label>Buscar</label>
+        <input name="busca" value="{{ busca|default:'' }}" placeholder="Nome do setor">
+    </div>
+    <button class="botao botao-escuro" type="submit">FILTRAR</button>
+</form>
+
+<article class="cartao">
+    <div class="cartao-tabela">
+        <table>
+            <thead>
+                <tr>
+                    <th>Setor</th>
+                    <th>Situação</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for setor in setores %}
+                <tr>
+                    <td><b>{{ setor.nome }}</b></td>
+                    <td>{% if setor.ativo %}Ativo{% else %}Inativo{% endif %}</td>
+                    <td><a class="acao-link" href="{% url 'editar_setor' setor.pk %}">Editar</a></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3">Nenhum setor encontrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</article>
+{% endblock %}

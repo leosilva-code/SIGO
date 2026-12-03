@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar obra | SIGO{% endblock %}
+
+{% block content %}
+<section class="cabecalho-pagina cabecalho-cadastro">
+    <div>
+        <span class="rotulo-superior">GESTÃO</span>
+        <h1>Editar obra</h1>
+        <p>Atualize as informações do projeto, prazo, responsável e progresso.</p>
+    </div>
+</section>
+
+<article class="cartao cartao-formulario cartao-cadastro">
+    <form method="post" class="formulario-compras">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <div class="grade-formulario">
+            {% for field in form %}
+            <div class="grupo-campo">
+                {{ field.errors }}
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="acoes-finais">
+            <a class="botao botao-secundario" href="{% url 'obra_detalhe' obra.pk %}">Cancelar</a>
+            <button class="botao botao-primario" type="submit">Salvar alterações</button>
+        </div>
+    </form>
+</article>
+{% endblock %}
+

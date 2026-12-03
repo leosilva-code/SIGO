@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}Compras | SIGO{% endblock %}
+
+{% block content %}
+<div class="purchase-page">
+	<div class="purchase-heading">
+		<h1>Compras</h1>
+		<p>Registre materiais, fornecedor, setor e comprovante</p>
+		<span class="purchase-registered">Compras registradas</span>
+	</div>
+
+	<form method="post" action="{% url 'nova_compra' %}" enctype="multipart/form-data" class="purchase-form">
+		{% csrf_token %}
+		{{ form.non_field_errors }}
+
+		<section class="purchase-panel purchase-data-panel">
+			<h2>Dados da compra</h2>
+			<div class="purchase-fields">
+				<label class="purchase-field">
+					<span>Obra</span>
+					<select name="obra" id="id_obra" required>
+						<option value="">Selecione a obra</option>
+						{% for obra in obras %}
+							<option value="{{ obra.id }}" data-setor="{{ obra.setor.nome }}">
+								{{ obra.nome }}
+							</option>
+						{% endfor %}
+					</select>
+				</label>
+				<label class="purchase-field">
+					<span>Setor da obra</span>
+					<select id="id_setor" aria-label="Setor da obra">
+						<option value="">Selecione a obra</option>
+					</select>
+				</label>
+				<label class="purchase-field">
+					<span>Fornecedor / onde foi comprado</span>
+					{{ form.fornecedor }}
+				</label>
+				<label class="purchase-field">
+					<span>Data da compra</span>
+					{{ form.data_compra }}
+				</label>
+				<label class="purchase-field">
+					<span>Pagamento</span>
+					{{ form.status }}
+				</label>
+				<label class="purchase-field">
+					<span>Comprovante</span>
+					{{ form.comprovante }}
+				</label>
+			</div>
+			<label class="purchase-note-field">
+				<span>Numero da nota ou Observação</span>
+				{{ form.numero_nota }}
+			</label>
+		</section>
+
+		<section class="purchase-panel purchase-items-panel">
+			<h2>Itens da compra</h2>
+			<div class="purchase-items-table-wrap">
+				<table class="purchase-entry-table">
+					<colgroup>
+						<col class="col-material">
+						<col class="col-estoque">
+						<col class="col-quantidade">
+						<col class="col-unidade">
+						<col class="col-valor">
+						<col class="col-total">
+					</colgroup>
+					<thead>
+						<tr>
+							<th>Material</th>
+							<th>Estoque</th>
+							<th>Quantidade</th>
+							<th>Unidade</th>
+							<th>Valor unitário</th>
+							<th>Total</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>
+								<select name="materiais" class="material-select" required>
+									<option value="">Selecione o material</option>
+									{% for material in materiais %}
+											<option value="{{ material.id }}" data-valor="{{ material.valor|stringformat:'f' }}" data-unidade="{{ material.unidade }}" data-estoque="{{ material.estoque_atual }}">{{ material.nome }}</option>
+									{% endfor %}
+								</select>
+							</td>
+							<td class="stock-cell">
+								<span class="stock-current">0</span>
+								<small class="stock-forecast">Estoque previsto: —</small>
+							</td>
+							<td><input type="number" name="quantidade" min="0.01" step="0.01" placeholder="0" required></td>
+							<td class="unit-cell">Unidade</td>
+							<td class="celula-valor-unitario">
+								<input type="number" name="valor_unitario" class="unit-price-input" min="0" step="0.01" placeholder="R$ 0,00" readonly>
+								<small class="valor-produto">Valor do produto: R$ 0,00</small>
+							</td>
+							<td class="item-total">R$ 0,00</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="purchase-items-footer">
+				<span>Comprovante aceito: número (N°) da nota ou arquivo PDF. Não envie foto.</span>
+				<strong>TOTAL <b id="purchase-total">R$ 0,00</b></strong>
+			</div>
+		</section>
+
+		<div class="purchase-actions">
+			<a href="{% url 'compras' %}" class="btn btn-secondary">Cancelar</a>
+			<button type="submit" class="btn btn-primary">Salvar compra</button>
+		</div>
+	</form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const obraSelect = document.getElementById('id_obra');
+        const setorSelect = document.getElementById('id_setor');
+
+        function atualizarSetor() {
+            const selected = obraSelect.options[obraSelect.selectedIndex];
+            if (!selected || !selected.value) {
+                setorSelect.innerHTML = '<option value="">Selecione a obra</option>';
+                setorSelect.value = '';
+                return;
+            }
+
+            const setor = selected.dataset.setor || 'Setor não informado';
+            setorSelect.innerHTML = '<option value="' + setor + '">' + setor + '</option>';
+            setorSelect.value = setor;
+        }
+
+        if (obraSelect) {
+            obraSelect.addEventListener('change', atualizarSetor);
+            atualizarSetor();
+        }
+
+		const purchaseForm = document.querySelector('.purchase-form');
+		const itemsBody = document.querySelector('.purchase-entry-table tbody');
+		const purchaseTotal = document.getElementById('purchase-total');
+		const formatCurrency = value => value.toLocaleString('pt-BR', {
+			style: 'currency',
+			currency: 'BRL'
+		});
+		const formatQuantity = value => Number(value || 0).toLocaleString('pt-BR', {
+			minimumFractionDigits: Number(value || 0) % 1 ? 2 : 0,
+			maximumFractionDigits: 2
+		});
+
+		function atualizarItens() {
+			const rows = Array.from(itemsBody.querySelectorAll('tr'));
+			let totalCompra = 0;
+
+			rows.forEach(row => {
+				const select = row.querySelector('.material-select');
+				const quantityInput = row.querySelector('input[name="quantidade"]');
+				const selected = select.options[select.selectedIndex];
+				const quantidade = Number(quantityInput.value) || 0;
+				if (selected.value) {
+					const atual = Number.parseFloat(selected.dataset.estoque || '0') || 0;
+					row.querySelector('.stock-current').textContent = formatQuantity(atual);
+					row.querySelector('.unit-cell').textContent = selected.dataset.unidade || 'Unidade';
+				} else {
+					row.querySelector('.stock-current').textContent = '0';
+					row.querySelector('.unit-cell').textContent = 'Unidade';
+				}
+
+				const valorTexto = selected.value
+					? (selected.dataset.valor || '').replace(',', '.')
+					: '';
+				const valorUnitario = valorTexto ? Number.parseFloat(valorTexto) || 0 : 0;
+				const totalItem = quantidade * valorUnitario;
+				row.querySelector('.unit-price-input').value = valorUnitario
+					? valorUnitario.toFixed(2)
+					: '';
+				row.querySelector('.valor-produto').textContent =
+					'Valor do produto: ' + formatCurrency(valorUnitario);
+				row.querySelector('.item-total').textContent = formatCurrency(totalItem);
+				totalCompra += totalItem;
+			});
+
+			rows.forEach(row => {
+				const select = row.querySelector('.material-select');
+				const selected = select.options[select.selectedIndex];
+				const forecast = row.querySelector('.stock-forecast');
+				const quantityInput = row.querySelector('input[name="quantidade"]');
+				if (selected.value && Number(quantityInput.value) > 0) {
+					const atual = Number.parseFloat(selected.dataset.estoque || '0') || 0;
+					forecast.textContent = 'Estoque previsto: ' + formatQuantity(
+						atual + Number(quantityInput.value)
+					);
+				} else {
+					forecast.textContent = 'Estoque previsto: —';
+				}
+			});
+
+			purchaseTotal.textContent = formatCurrency(totalCompra);
+		}
+
+		itemsBody.addEventListener('change', function (event) {
+			if (event.target.classList.contains('material-select')) {
+				atualizarItens();
+			}
+		});
+
+		itemsBody.addEventListener('input', function (event) {
+			if (event.target.name === 'quantidade') {
+				atualizarItens();
+			}
+		});
+
+		if (purchaseForm) {
+			purchaseForm.addEventListener('submit', atualizarItens);
+		}
+
+		if (itemsBody) {
+			atualizarItens();
+		}
+    });
+</script>
+{% endblock %}

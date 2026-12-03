@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Relatórios | SIGO{% endblock %}
+
+{% block content %}
+<div class="pagina-relatorios">
+    <section class="cabecalho-relatorios">
+        <h1>Relatórios e administração</h1>
+        <p>Relatórios por setor, usuários e permissões de acesso</p>
+    </section>
+
+    <div class="grade-relatorios">
+        <section class="cartao cartao-criador-relatorio">
+            <h2>Gerar Relatório</h2>
+            <p class="subtitulo-cartao-relatorio">Selecione os filtros e o conteúdo desejado</p>
+            <form method="get" action="{% url 'gerar_relatorio_pdf' %}" class="formulario-criador-relatorio">
+                <div class="grade-filtros-relatorio">
+                    {% for field in form %}
+                    {% if not field.field.widget.input_type == 'checkbox' %}
+                    <label class="campo-relatorio">
+                        <span>{{ field.label }}</span>
+                        {{ field }}
+                        {% if field.errors %}<small class="erro-campo">{{ field.errors|striptags }}</small>{% endif %}
+                    </label>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+
+                <h3>Conteúdo do relatório</h3>
+                <div class="opcoes-relatorio">
+                    {% for field in form %}
+                    {% if field.field.widget.input_type == 'checkbox' %}
+                    <label class="opcao-relatorio">
+                        {{ field }}
+                        <span>{{ field.label }}</span>
+                    </label>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="botao botao-primario envio-relatorio">Gerar relatório em PDF</button>
+            </form>
+        </section>
+
+        <section class="cartao cartao-permissoes">
+            <div class="cabecalho-permissoes">
+                <h2>Usuários e Permissões</h2>
+                {% if is_admin %}
+                <a href="{% url 'novo_usuario' %}" class="botao botao-primario botao-adicionar-usuario">Usuário +</a>
+                {% endif %}
+            </div>
+
+            <div class="envoltorio-tabela-usuarios">
+                <table class="tabela-usuarios">
+                    <thead>
+                        <tr>
+                            <th>Usuário</th>
+                            <th>Perfil</th>
+                            <th>Acesso</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usuario in usuarios %}
+                        <tr>
+                            <td>{{ usuario.get_full_name|default:usuario.username }}</td>
+                            <td>{% if usuario.perfil_sigo %}{{ usuario.perfil_sigo.get_perfil_display }}{% else %}Administrador{% endif %}</td>
+                            <td>{% if usuario.is_superuser or usuario.is_staff %}Todas as obras{% else %}Produção{% endif %}</td>
+                            <td>
+                                <span class="status-usuario {% if usuario.is_active %}usuario-ativo{% else %}usuario-bloqueado{% endif %}">
+                                    {% if usuario.is_active %}Ativo{% else %}Bloqueado{% endif %}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="usuarios-vazio">Nenhum usuário cadastrado.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <ul class="lista-permissoes">
+                <li>Visualizar obras autorizadas</li>
+                <li>Cadastrar compras e despesas</li>
+                <li>Movimentar materiais</li>
+                <li>Gerar relatórios</li>
+            </ul>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ obras_dados|json_script:"obras-relatorio-data" }}
+<script>
+    // Atualiza os filtros conforme a obra selecionada.
+    document.addEventListener('DOMContentLoaded', function () {
+        const obraSelect = document.getElementById('id_obra');
+        const setorSelect = document.getElementById('id_setor');
+        const dataInicio = document.getElementById('id_data_inicio');
+        const dataFim = document.getElementById('id_data_fim');
+        const dadosObras = JSON.parse(
+            document.getElementById('obras-relatorio-data').textContent
+        );
+
+        obraSelect.addEventListener('change', function () {
+            const obraSelecionada = dadosObras.find(
+                (obra) => String(obra.pk) === this.value
+            );
+
+            if (!obraSelecionada) {
+                return;
+            }
+
+            setorSelect.value = String(obraSelecionada.setor_id);
+            dataInicio.value = obraSelecionada.data_inicio;
+            dataFim.value = obraSelecionada.data_fim;
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %} Obras | SIGO {% endblock %}
+
+{% block content %}
+<section class="cabecalho-pagina">
+    <div>
+        <span class="rotulo-superior">GESTÃO</span>
+        <h1>Obras</h1>
+        <p>Cadastre, filtre e acompanhe as obras por setor.</p>
+    </div>
+
+    {% if pode_gerenciar_obras %}
+    <a class="botao botao-primario" href="{% url 'nova_obra' %}">+ NOVA OBRA</a>
+    {% endif %}
+</section>
+
+<form method="get" class="cartao-filtros">
+    <div>
+        <label>Buscar</label>
+        <input name="busca" value="{{ busca|default:'' }}" placeholder="Nome, responsável ou localização">
+    </div>
+
+    <div>
+        <label>Setor</label>
+        <select name="setor">
+            <option value="">Todos</option>
+
+            {% for s in setores %}
+            <option value="{{ s.id }}" {% if setor_atual == s.id|stringformat:'s' %}selected{% endif %}>
+                {{ s.nome }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div>
+        <label>Status</label>
+        <select name="status">
+            <option value="">Todos</option>
+
+            {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if status_atual == value %}selected{% endif %}>
+                {{ label }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <button class="botao botao-escuro" type="submit">FILTRAR</button>
+</form>
+
+
+<div class="lista-obras">
+    {% for obra in obras %}
+    <article class="cartao-obra">
+        <div class="faixa-obra {% if forloop.counter == 2 %}faixa-azul{% elif forloop.counter == 3 %}faixa-marrom{% endif %}"></div>
+
+        <div class="principal-obra">
+            <div class="icone-obra {% if forloop.counter == 2 %}icone-azul{% elif forloop.counter == 3 %}icone-marrom{% endif %}">
+                {{ obra.nome|slice:":1"|upper }}
+            </div>
+
+            <div class="texto-obra">
+                <h3>{{ obra.nome }}</h3>
+                <p>{{ obra.setor.nome }}</p>
+                <small>
+                    {{ obra.unidade }}
+                    {% if obra.local_interno %}
+                    • {{ obra.local_interno }}
+                    {% endif %}
+                </small>
+            </div>
+        </div>
+
+        <div class="meta-obra">
+            <small>Responsável</small>
+            <b>{{ obra.responsavel }}</b>
+        </div>
+
+        <div class="meta-obra">
+            <small>Período</small>
+            <b>
+                {% if obra.data_inicio %}{{ obra.data_inicio|date:'d/m/Y' }}{% else %}—{% endif %}
+                {% if obra.data_fim %}
+                / {{ obra.data_fim|date:'d/m/Y' }}
+                {% endif %}
+            </b>
+        </div>
+
+        {% if exibir_financeiro %}
+        <div class="meta-obra">
+            <small>Orçamento</small>
+            <b>{{ obra.orcamento_formatado }}</b>
+        </div>
+        {% endif %}
+
+        <div class="bloco-progresso-obra">
+            <div class="linha-progresso">
+                <div class="progresso miniatura">
+                    <span style="width: {{ obra.progresso|default:0 }}%"></span>
+                </div>
+                <b>{{ obra.progresso|default:0 }}%</b>
+            </div>
+
+            <div class="acoes-obra">
+                <span class="etiqueta-status-obra {% if forloop.counter == 2 %}status-azul{% elif forloop.counter == 3 %}status-marrom{% else %}status-laranja{% endif %}">
+                    {% if obra.progresso|default:0 >= 100 %}Pronto{% else %}Em andamento{% endif %}
+                </span>
+                {% if not sigo_consulta %}
+                <a class="link-detalhes-obra" href="{% url 'obra_detalhe' obra.pk %}">Detalhes</a>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+    {% empty %}
+    <div class="cartao empty">Nenhuma obra encontrada.</div>
+    {% endfor %}
+</div>
+
+{% endblock %}

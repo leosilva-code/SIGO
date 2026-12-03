@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Início | SIGO{% endblock %}
+
+{% block content %}
+<section class="inicio-boas-vindas">
+    <div>
+        <span class="inicio-rotulo">VISÃO GERAL DO SISTEMA</span>
+        <h1>Bem-vindo, {{ primeiro_nome }}</h1>
+        <p>Menos desperdício, mais lucro: gerencie sua obra com precisão.</p>
+    </div>
+    {% if sigo_financeiro %}
+    <a href="{% url 'dashboard' %}" class="inicio-botao-painel">Abrir dashboard <span aria-hidden="true">&rarr;</span></a>
+    {% endif %}
+</section>
+
+<section class="inicio-visao-geral" aria-label="Resumo do sistema">
+    <div class="inicio-destaque">
+        <div class="inicio-texto-destaque">
+            <span class="inicio-rotulo-cartao">ACOMPANHAMENTO DE OBRAS</span>
+            <h2>O trabalho da sua equipe em um só lugar.</h2>
+            <p>Consulte o andamento, acompanhe recursos e tome decisões com mais clareza.</p>
+            <a href="{% url 'obras' %}" class="inicio-link-principal">Ver todas as obras <span aria-hidden="true">&rarr;</span></a>
+        </div>
+        <div class="inicio-arte-progresso" aria-hidden="true">
+            <span class="inicio-circulo-progresso">{{ obras_ativas }}</span>
+            <small>obras<br>ativas</small>
+        </div>
+    </div>
+
+    <div class="inicio-grade-indicadores">
+        <a class="inicio-cartao-indicador" href="{% url 'obras' %}">
+            <span class="inicio-icone-indicador">O</span>
+            <strong>{{ obras_ativas }}</strong>
+            <span>Obras ativas</span>
+        </a>
+        <a class="inicio-cartao-indicador" href="{% url 'obras' %}">
+            <span class="inicio-icone-indicador inicio-indicador-azul">T</span>
+            <strong>{{ obras_total }}</strong>
+            <span>Total de obras</span>
+        </a>
+        {% if pode_ver_fornecedores %}
+        <a class="inicio-cartao-indicador" href="{% url 'fornecedores' %}">
+            <span class="inicio-icone-indicador inicio-indicador-verde">F</span>
+            <strong>{{ fornecedores }}</strong>
+            <span>Fornecedores ativos</span>
+        </a>
+        {% endif %}
+        <a class="inicio-cartao-indicador" href="{% url 'materiais' %}">
+            <span class="inicio-icone-indicador inicio-indicador-dourado">M</span>
+            <strong>{{ materiais }}</strong>
+            <span>Materiais cadastrados</span>
+        </a>
+    </div>
+</section>
+
+<section class="inicio-grade-inferior">
+    <article class="inicio-painel-obras">
+        <div class="inicio-cabecalho-secao">
+            <div>
+                <span class="inicio-rotulo-cartao">ACOMPANHE DE PERTO</span>
+                <h2>Obras em andamento</h2>
+            </div>
+            <a href="{% url 'obras' %}">Ver todas</a>
+        </div>
+        <div class="inicio-lista-obras">
+            {% for obra in obras_ativas_lista %}
+            <a class="inicio-linha-obra" href="{% if sigo_consulta %}{% url 'obras' %}{% else %}{% url 'obra_detalhe' obra.pk %}{% endif %}">
+                <span class="inicio-marca-obra">{{ forloop.counter }}</span>
+                <span class="inicio-nome-obra"><strong>{{ obra.nome }}</strong><small>{{ obra.setor.nome }} &middot; {{ obra.unidade }}{% if obra.local_interno %} &middot; {{ obra.local_interno }}{% endif %}</small></span>
+                <span class="inicio-progresso-obra"><b>{{ obra.progresso|default:0 }}%</b><span><i style="width: {{ obra.progresso|default:0 }}%"></i></span></span>
+            </a>
+            {% empty %}
+            <p class="inicio-vazio">Nenhuma obra em andamento no momento.</p>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="inicio-painel-atalhos">
+        <div class="inicio-cabecalho-secao">
+            <div>
+                <span class="inicio-rotulo-cartao">ACESSO RÁPIDO</span>
+                <h2>Rotinas do SIGO</h2>
+            </div>
+        </div>
+        <div class="inicio-atalhos">
+            <a href="{% url 'obras' %}"><span>O</span><strong>Obras</strong><small>Consulte todas as obras</small></a>
+            <a href="{% url 'materiais' %}"><span>M</span><strong>Materiais</strong><small>Consulte os materiais</small></a>
+            {% if pode_gerenciar_obras %}<a href="{% url 'nova_obra' %}"><span>+</span><strong>Nova obra</strong><small>Cadastre um projeto</small></a>{% endif %}
+            {% if sigo_financeiro %}
+            <a href="{% url 'compras' %}"><span>C</span><strong>Compras</strong><small>Consulte aquisições</small></a>
+            <a href="{% url 'relatorios' %}"><span>R</span><strong>Relatórios</strong><small>Gere uma visão completa</small></a>
+            {% endif %}
+        </div>
+    </article>
+</section>
+
+{% endblock %}

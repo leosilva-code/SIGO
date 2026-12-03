@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ obra.nome }} | SIGO{% endblock %}
+
+{% block content %}
+<main class="pagina-detalhes-obra">
+    <header class="cabecalho-detalhes-obra">
+        <div>
+            <h1>{{ obra.nome }}</h1>
+            <p>{{ obra.setor.nome }} - {{ obra.unidade }} - Obra em andamento</p>
+        </div>
+        <div class="acoes-detalhes-obra">
+            <a class="botao-editar-detalhes botao-voltar-obras" href="{% url 'obras' %}">VOLTAR</a>
+            {% if pode_gerenciar_obras %}
+            <a class="botao-editar-detalhes" href="{% url 'editar_obra' obra.pk %}">EDITAR</a>
+            {% endif %}
+            {% if is_admin %}
+            <form method="post" action="{% url 'excluir_obra' obra.pk %}" onsubmit="return confirm('Tem certeza que deseja excluir esta obra?');">
+                {% csrf_token %}
+                <button class="botao-excluir-detalhes" type="submit">EXCLUIR</button>
+            </form>
+            {% endif %}
+            {% if sigo_financeiro %}
+            <a class="botao-compra-detalhes" href="{% url 'nova_compra' %}">COMPRA +</a>
+            {% endif %}
+        </div>
+    </header>
+
+    {% if exibir_financeiro %}
+    <section class="indicadores-detalhes-obra" aria-label="Resumo financeiro da obra">
+        <article class="indicador-detalhes-obra indicador-marinho">
+            <span>Orcamento</span>
+            <strong>{{ orcamento_formatado }}</strong>
+        </article>
+        <article class="indicador-detalhes-obra indicador-laranja">
+            <span>Total gasto</span>
+            <strong>{{ total_gasto_formatado }}</strong>
+            <small>{{ obra.progresso|default:0 }}%</small>
+        </article>
+        <article class="indicador-detalhes-obra indicador-verde">
+            <span>Saldo</span>
+            <strong>{{ saldo_formatado }}</strong>
+            <small>{{ obra.progresso|default:0 }}%</small>
+        </article>
+        <article class="indicador-detalhes-obra indicador-azul">
+            <span>Progresso total</span>
+            <strong>{{ obra.progresso|default:0 }}%</strong>
+            <small>+8% ao mes</small>
+        </article>
+    </section>
+    {% endif %}
+
+    <section class="grade-superior-detalhes">
+        <article class="cartao-detalhes-obra cartao-informacoes-obra">
+            <h2>Informacoes da Obra</h2>
+            <div class="grade-informacoes-obra">
+                <div><small>Setor</small><strong>{{ obra.setor.nome }}</strong></div>
+                <div><small>Local Interno</small><strong>{{ obra.local_interno|default:'Nao informado' }}</strong></div>
+                <div><small>Centro de Custo</small><strong>{{ obra.centro_custo|default:'Nao informado' }}</strong></div>
+                <div><small>Responsavel</small><strong>{{ obra.responsavel }}</strong></div>
+                <div><small>Unidade</small><strong>{{ obra.unidade }}</strong></div>
+                <div><small>Periodo</small><strong>{{ obra.data_inicio|date:'d/m/Y' }} a {{ obra.data_fim|date:'d/m/Y' }}</strong></div>
+            </div>
+            <div class="status-informacoes-obra">
+                <span class="etiqueta status-{{ obra.status }}">{{ obra.get_status_display }}</span>
+                <span class="etiqueta prioridade">{{ obra.progresso|default:0 }}% concluido</span>
+            </div>
+        </article>
+
+        <article class="cartao-detalhes-obra cartao-comprovante">
+            <h2>Comprovante(s)</h2>
+            <div class="lista-comprovantes">
+            {% for comprovante in comprovantes %}
+                <div class="item-comprovante">
+                    {% if comprovante.arquivo.name|lower|slice:'-4:' == '.pdf' %}
+                    <div class="visualizacao-comprovante pdf-comprovante">PDF</div>
+                    {% else %}
+                    <img class="visualizacao-comprovante" src="{{ comprovante.arquivo.url }}" alt="Comprovante da obra">
+                    {% endif %}
+                    <div class="acoes-item-comprovante">
+                        <span>Comprovante {{ forloop.counter }} de 3</span>
+                        <a href="{{ comprovante.arquivo.url }}" target="_blank" rel="noopener">Visualizar</a>
+                        {% if pode_remover_comprovante %}
+                        <form method="post" action="{% url 'remover_comprovante' obra.pk comprovante.pk %}">
+                            {% csrf_token %}
+                            <button type="submit">Remover</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="comprovante-vazio">
+                    <span class="download-comprovante">&#8659;</span>
+                    <span>Envie até 3 comprovantes de compra</span>
+                </div>
+            {% endfor %}
+            </div>
+
+            {% if pode_adicionar_comprovante and comprovantes|length < 3 %}
+            <form class="formulario-envio-comprovante" method="post" enctype="multipart/form-data" action="{% url 'adicionar_comprovante' obra.pk %}">
+                {% csrf_token %}
+                {{ comprovante_form.arquivo }}
+                <label class="botao-adicionar-comprovante" for="id_arquivo">+ Escolher comprovante</label>
+                <small>Imagem ou PDF, até 5MB</small>
+            </form>
+            {% endif %}
+        </article>
+    </section>
+
+    <section class="cartao-detalhes-obra cartao-linha-tempo">
+        <h2>Etapas e Cronograma</h2>
+        <div class="linha-tempo-obra">
+            <div class="trilha-linha-tempo"><span style="width: {{ obra.progresso|default:0 }}%"></span></div>
+            <div class="etapa-linha-tempo linha-tempo-complete">
+                <b>OK</b><strong>Planejamento</strong><small>Concluido</small>
+            </div>
+            <div class="etapa-linha-tempo linha-tempo-current">
+                <b>2</b><strong>Producao</strong><small>Em andamento - {{ obra.progresso|default:0 }}%</small>
+            </div>
+            <div class="etapa-linha-tempo">
+                <b>3</b><strong>Producao</strong><small>Planejado - 0%</small>
+            </div>
+            <div class="etapa-linha-tempo">
+                <b>4</b><strong>Producao</strong><small>Planejado - 0%</small>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}

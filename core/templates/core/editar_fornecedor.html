@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar fornecedor | SIGO{% endblock %}
+
+{% block content %}
+<section class="cabecalho-pagina cabecalho-cadastro">
+    <div>
+        <h1>Editar fornecedor</h1>
+        <p>Atualize os dados da empresa.</p>
+    </div>
+</section>
+
+<article class="cartao cartao-formulario cartao-cadastro">
+    <form method="post" class="formulario-compras">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="grade-formulario">
+            {% for field in form %}
+            <div class="grupo-campo">
+                {{ field.errors }}
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+            </div>
+            {% endfor %}
+        </div>
+        <div class="acoes-finais">
+            <button class="botao botao-perigo" type="submit" form="form-excluir-fornecedor">Excluir fornecedor</button>
+            <a class="botao botao-secundario" href="{% url 'fornecedores' %}">Cancelar</a>
+            <button class="botao botao-primario" type="submit">Salvar alterações</button>
+        </div>
+    </form>
+    <form id="form-excluir-fornecedor" method="post" action="{% url 'excluir_fornecedor' fornecedor.pk %}" onsubmit="return confirm('Deseja realmente excluir este fornecedor?');">
+        {% csrf_token %}
+    </form>
+</article>
+
+<script>
+    // Aplica as máscaras aos campos do fornecedor.
+    document.addEventListener('DOMContentLoaded', function () {
+        const cnpjInput = document.getElementById('id_cnpj');
+        const telefoneInput = document.getElementById('id_telefone');
+        const prazoInput = document.getElementById('id_prazo_medio_entrega');
+
+        if (cnpjInput) {
+            cnpjInput.addEventListener('input', function () {
+                // Formata o CNPJ.
+                let digits = this.value.replace(/\D/g, '').slice(0, 14);
+                let formatted = '';
+
+                if (digits.length <= 2) {
+                    formatted = digits;
+                } else if (digits.length <= 5) {
+                    formatted = `${digits.slice(0, 2)}.${digits.slice(2)}`;
+                } else if (digits.length <= 8) {
+                    formatted = `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5)}`;
+                } else if (digits.length <= 12) {
+                    formatted = `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5, 8)}/${digits.slice(8)}`;
+                } else {
+                    formatted = `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5, 8)}/${digits.slice(8, 12)}-${digits.slice(12)}`;
+                }
+
+                this.value = formatted;
+            });
+        }
+
+        if (telefoneInput) {
+            telefoneInput.addEventListener('input', function () {
+                // Formata o telefone.
+                let digits = this.value.replace(/\D/g, '').slice(0, 11);
+                let formatted = '';
+
+                if (digits.length <= 2) {
+                    formatted = `(${digits}`;
+                } else if (digits.length <= 7) {
+                    formatted = `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+                } else {
+                    formatted = `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+                }
+
+                this.value = formatted;
+            });
+        }
+
+        if (prazoInput) {
+            prazoInput.addEventListener('input', function () {
+                // Limita o prazo de entrega a 90 dias.
+                let value = this.value.replace(/[^0-9]/g, '');
+                if (!value) {
+                    this.value = '';
+                    return;
+                }
+
+                let num = Number(value);
+                if (num > 90) {
+                    num = 90;
+                }
+
+                this.value = String(num);
+            });
+        }
+    });
+</script>
+{% endblock %}

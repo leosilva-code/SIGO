@@ -1,0 +1,331 @@
+ {% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}SIGO{% endblock %}
+    </title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=inter:wght@400;500;600;700;800&family=Roboto+Condensed:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261022-cards-materiais-v2">
+
+    {% block extra_head %}{% endblock %}
+
+</head>
+
+<body>
+    {# Estrutura principal do layout: sidebar fixa, conteúdo central e painel do assistente. #}
+    <div class="estrutura-aplicacao">
+        {# Barra lateral com navegação das áreas do sistema e identidade da aplicação. #}
+        <aside class="barra-lateral">
+            <a href="{% url 'home' %}" class="identidade">
+                <img class="marca-identidade logo-barra-lateral" src="{% static 'img/logosigo1.jpg' %}" alt="Logo SIGO">
+                <span>
+                    <b>SIGO</b>
+                    <small>SISTEMA INTEGRADO DE GESTÃO DE OBRAS</small>
+                </span>
+            </a>
+
+            <nav>
+                <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}ativo{% endif %}">
+                    <i class="fa-solid fa-house"></i>
+                    <span class="ativo-secundario">H</span>
+                    <span> Home</span>
+                </a>
+
+                {% if sigo_financeiro %}
+                <a href="{% url 'dashboard' %}"
+                    class="{% if request.resolver_match.url_name == 'dashboard' %}ativo{% endif %}">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span class="ativo-secundario">D</span>
+                    <span>Dashboard</span>
+                </a>
+                {% endif %}
+
+                <a href="{% url 'obras' %}"
+                    class="{% if request.resolver_match.url_name == 'obras' or request.resolver_match.url_name == 'nova_obra' or request.resolver_match.url_name == 'obra_detalhe' or request.resolver_match.url_name == 'editar_obra' or request.resolver_match.url_name == 'excluir_obra' %}ativo{% endif %}">
+                    <i class="fa-solid fa-building"></i>
+                    <span class="ativo-secundario">O</span>
+                    <span>Obras</span>
+                </a>
+
+                {% if sigo_financeiro %}
+                <a href="{% url 'compras' %}"
+                    class="{% if request.resolver_match.url_name == 'compras'%}ativo{% endif %}">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span class="ativo-secundario">C</span>
+                    <span>Compras</span>
+                </a>
+
+                <a href="{% url 'fornecedores' %}"
+                    class="{% if request.resolver_match.url_name == 'fornecedores' %}ativo{% endif %}">
+                    <i class="fa-solid fa-truck"></i>
+                    <span class="ativo-secundario">F</span>
+                    <span>Fornecedores</span>
+                </a>
+                {% endif %}
+
+                <a href="{% url 'materiais' %}"
+                    class="{% if request.resolver_match.url_name == 'materiais' %}ativo{% endif %}">
+                    <i class="fa-solid fa-box"></i>
+                    <span class="ativo-secundario">M</span>
+                    <span>Materiais</span>
+                </a>
+
+                {% if sigo_financeiro %}
+                <a href="{% url 'financeiro' %}"
+                    class="{% if request.resolver_match.url_name == 'financeiro' %}ativo{% endif %}">
+                    <i class="fa-solid fa-wallet"></i>
+                    <span class="ativo-secundario">F</span>
+                    <span>Financeiro</span>
+                </a>
+
+                <a href="{% url 'relatorios' %}"
+                    class="{% if request.resolver_match.url_name == 'relatorios' %}ativo{% endif %}">
+                    <i class="fa-solid fa-file-lines"></i>
+                    <span class="ativo-secundario">R</span>
+                    <span>Relatórios</span>
+                </a>
+                {% endif %}
+
+                {% if sigo_admin %}
+                <a href="{% url 'usuarios' %}"
+                    class="{% if request.resolver_match.url_name == 'usuarios' %}ativo{% endif %}">
+                    <i class="fa-solid fa-users"></i>
+                    <span class="ativo-secundario">U</span>
+                    <span>Usuários</span>
+                </a>
+                <a href="{% url 'setores' %}"
+                    class="{% if request.resolver_match.url_name == 'setores' or request.resolver_match.url_name == 'novo_setor' or request.resolver_match.url_name == 'editar_setor' %}ativo{% endif %}">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span class="ativo-secundario">S</span>
+                    <span>Setores</span>
+                </a>
+                {% endif %}
+
+                {% if sigo_admin or sigo_gestor or sigo_responsavel %}
+                <a href="{% url 'movimentacoes_materiais' %}"
+                    class="{% if request.resolver_match.url_name == 'movimentacoes_materiais' or request.resolver_match.url_name == 'nova_movimentacao_material' %}ativo{% endif %}">
+                    <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                    <span class="ativo-secundario">M</span>
+                    <span>Movimentações</span>
+                </a>
+                {% endif %}
+
+                <a href="{% url 'contato' %}"
+                    class="{% if request.resolver_match.url_name == 'contato' %}ativo{% endif %}">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span class="ativo-secundario">C</span>
+                    <span>Contate-nos</span>
+                </a>
+            </nav>
+        </aside>
+
+        {# Conteúdo principal da aplicação: cabeçalho, mensagens e páginas internas. #}
+        <main class="estrutura-principal">
+            {# Topo da aplicação com busca rápida e informações do usuário autenticado. #}
+            <header class="barra-superior">
+                <form class="busca-global" role="search" method="get" action="{% url 'buscar' %}">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input
+                        id="busca-global-input"
+                        type="search"
+                        name="q"
+                        placeholder="Buscar no sistema..."
+                        autocomplete="off"
+                        role="combobox"
+                        aria-autocomplete="list"
+                        aria-expanded="false"
+                        aria-controls="busca-global-sugestoes">
+                    <div
+                        class="busca-sugestoes"
+                        id="busca-global-sugestoes"
+                        role="listbox"
+                        aria-label="Sugestões de busca"
+                        hidden></div>
+                </form>
+
+                <div class="caixa-usuario">
+                    <div class="avatar">
+                        {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+                    </div>
+
+                    <div>
+
+                        <b>
+                            {{ request.user.first_name|default:request.user.username }}
+                        </b>
+                        <br>
+                        <small>
+                            {{ sigo_perfil_display }}
+                        </small>
+                    </div>
+
+                    <form method="POST" action="{% url 'logout' %}" class="formulario-saida">
+                        {% csrf_token %}
+                        <button type="submit" class="saida">
+                            sair
+                        </button>
+                    </form>
+                </div>
+            </header>
+
+            <div class="conteudo-pagina">
+                {% if messages %}
+                {% for message in messages %}
+                <div class="mensagem-flash">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                {% block content %}
+                {% endblock %}
+            </div>
+
+            <footer>
+                SIGO - Sistema Integrado de Gestão de Obras &copy; 2026
+            </footer>
+
+        </main>
+    </div>
+
+    {# Chat do assistente que pode abrir uma conversa contextualizada com o sistema. #}
+    {% if sigo_assistente %}
+    <section class="chat-assistente" aria-label="Assistente SIGO">
+        <button class="chat-notificacao" id="chat-notificacao" type="button" aria-label="Abrir nova mensagem do Assistente SIGO">
+            <span class="chat-notificacao-icone" aria-hidden="true"><i class="fa-solid fa-envelope-open-text"></i></span>
+            <span class="chat-notificacao-texto">
+                <strong>Uma mensagem para você</strong>
+                <small>Veja como posso ajudar no SIGO.</small>
+            </span>
+            <i class="fa-solid fa-chevron-right chat-notificacao-seta" aria-hidden="true"></i>
+        </button>
+        <div class="chat-painel" id="chat-painel" aria-labelledby="chat-titulo" hidden>
+            <header class="chat-cabecalho">
+                <img class="chat-avatar" src="{% static 'img/SIGOHELPER.jpg' %}" alt="">
+                <div class="chat-identificacao">
+                    <strong id="chat-titulo">Assistente SIGO</strong>
+                    <small><span class="chat-status-ponto"></span> Pronto para ajudar</small>
+                </div>
+                <button class="chat-fechar" type="button" aria-label="Fechar conversa" title="Fechar conversa">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </header>
+            <div class="chat-mensagens" id="chat-mensagens" aria-live="polite" aria-relevant="additions">
+                <p class="chat-balao chat-balao-assistente">Olá! Estou aqui para ajudar você com dúvidas e orientações sobre obras, compras, materiais e outras rotinas do SIGO.</p>
+                <p class="chat-aviso">Consulte informações de estoque, obras em andamento, fornecedores e gastos deste mês. As respostas usam dados disponibilizados pelo SIGO.</p>
+            </div>
+            <form class="chat-formulario" id="chat-formulario" data-endpoint="{% url 'assistente_chat' %}">
+                {% csrf_token %}
+                <label class="chat-rotulo" for="chat-entrada">Mensagem</label>
+                <input id="chat-entrada" name="mensagem" type="text" maxlength="500" placeholder="Escreva sua mensagem..." autocomplete="off" required>
+                <button type="submit" aria-label="Enviar mensagem" title="Enviar mensagem">
+                    <svg class="chat-icone-enviar" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M22 2 11 13"></path>
+                        <path d="m22 2-7 20-4-9-9-4 20-7Z"></path>
+                    </svg>
+                </button>
+            </form>
+        </div>
+        <button class="chat-abrir" type="button" aria-label="Abrir conversa com o Assistente SIGO" aria-controls="chat-painel" aria-expanded="false" title="Falar com o Assistente SIGO">
+            <i class="fa-solid fa-comments" aria-hidden="true"></i>
+            <span class="chat-abrir-texto">Precisa de ajuda?</span>
+            <span class="chat-contador" id="chat-contador" aria-hidden="true">1</span>
+        </button>
+    </section>
+    {% endif %}
+
+    <script src="{% static 'js/app.js' %}?v=20261106-chat-fix" defer></script>
+    <script>
+        // Exibe valores no padrão brasileiro e normaliza antes do envio ao Django.
+        document.addEventListener('DOMContentLoaded', function () {
+            // Converte valores monetários para o formato decimal aceito pelo backend.
+            const normalizeMoney = (value) => {
+                const texto = String(value ?? '').trim();
+                if (!texto) {
+                    return '';
+                }
+
+                const comSinal = texto.startsWith('-');
+                const semSinal = comSinal ? texto.slice(1) : texto;
+                const limpio = semSinal.replace(/[^\d.,]/g, '');
+                if (!limpio) {
+                    return '';
+                }
+
+                // O último ponto ou vírgula indica o separador decimal.
+                const separadorDecimal = Math.max(limpio.lastIndexOf('.'), limpio.lastIndexOf(','));
+                const decimales = separadorDecimal >= 0
+                    ? limpio.slice(separadorDecimal + 1).replace(/\D/g, '')
+                    : '';
+                const tieneDecimales = decimales.length > 0 && decimales.length <= 2;
+                // Remove separadores de milhar antes de enviar o valor.
+                const parteInteira = (tieneDecimales
+                    ? limpio.slice(0, separadorDecimal)
+                    : limpio).replace(/\D/g, '') || '0';
+                const valorNormalizado = tieneDecimales
+                    ? `${parteInteira}.${decimales}`
+                    : parteInteira;
+
+                return `${comSinal ? '-' : ''}${valorNormalizado}`;
+            };
+
+            // Formata o valor para exibição.
+            const formatMoney = (value) => {
+                const normalizado = normalizeMoney(value);
+                if (!normalizado) {
+                    return '';
+                }
+
+                const comSinal = normalizado.startsWith('-');
+                const semSinal = comSinal ? normalizado.slice(1) : normalizado;
+                const [parteInteira, parteDecimal] = semSinal.split('.');
+                const inteiraFormatada = parteInteira.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                const valorFormatado = parteDecimal !== undefined
+                    ? `${inteiraFormatada},${parteDecimal}`
+                    : inteiraFormatada;
+
+                return comSinal ? `-${valorFormatado}` : valorFormatado;
+            };
+
+            // Aplica a máscara aos campos monetários.
+            document.querySelectorAll('.campo-moeda').forEach((input) => {
+                const form = input.closest('form');
+
+                if (input.value) {
+                    input.value = formatMoney(input.value);
+                }
+
+                input.addEventListener('blur', function () {
+                    this.value = formatMoney(this.value);
+                });
+
+                // Normaliza o campo antes do envio.
+                if (form) {
+                    form.addEventListener('submit', function () {
+                        input.value = normalizeMoney(input.value);
+                    }, { once: true });
+                }
+            });
+        });
+    </script>
+
+    {% block scripts %}
+    {% endblock %}
+
+</body>
+
+</html>

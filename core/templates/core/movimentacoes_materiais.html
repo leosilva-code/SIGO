@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}Movimentações de materiais | SIGO{% endblock %}
+
+{% block content %}
+<section class="movimentacoes-cabecalho">
+    <div>
+        <h1>Movimentações de Materiais</h1>
+        <p>Controle de utilização, perdas e saídas de materiais do estoque.</p>
+    </div>
+    {% if pode_registrar_movimentacao %}
+    <a href="{% url 'nova_movimentacao_material' %}" class="botao botao-primario">
+        + Nova movimentação
+    </a>
+    {% endif %}
+</section>
+
+<section class="movimentacoes-indicadores" aria-label="Resumo das movimentações">
+    <article class="movimentacao-indicador">
+        <span>Total de movimentações</span>
+        <strong>{{ indicadores.total }}</strong>
+    </article>
+    <article class="movimentacao-indicador indicador-utilizacao">
+        <span>Utilizações</span>
+        <strong>{{ indicadores.utilizacoes }}</strong>
+    </article>
+    <article class="movimentacao-indicador indicador-perda">
+        <span>Perdas</span>
+        <strong>{{ indicadores.perdas }}</strong>
+    </article>
+    <article class="movimentacao-indicador indicador-quantidade">
+        <span>Quantidade movimentada</span>
+        <div class="totais-unidade">
+            {% for total in totais_por_unidade %}
+            <span>{{ total.quantidade }} {{ total.unidade }}</span>
+            {% empty %}
+            <span>Sem movimentações</span>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+
+<form method="get" class="cartao cartao-filtros filtros-movimentacoes">
+    <label>
+        <span>Buscar por material</span>
+        {{ filtro_form.busca }}
+    </label>
+    <label>
+        <span>Tipo de movimentação</span>
+        {{ filtro_form.tipo }}
+    </label>
+    <label>
+        <span>Obra</span>
+        {{ filtro_form.obra }}
+    </label>
+    <label>
+        <span>Data inicial</span>
+        {{ filtro_form.data_inicio }}
+    </label>
+    <label>
+        <span>Data final</span>
+        {{ filtro_form.data_fim }}
+    </label>
+    <div class="acoes-filtro-movimentacoes">
+        <button type="submit" class="botao botao-primario">Filtrar</button>
+        <a href="{% url 'movimentacoes_materiais' %}" class="botao botao-secundario">Limpar filtros</a>
+    </div>
+    {% if filtro_form.errors %}
+    <div class="erro-filtro-movimentacoes">{{ filtro_form.errors }}</div>
+    {% endif %}
+</form>
+
+<article class="cartao cartao-tabela-movimentacoes">
+    <div class="tabela-movimentacoes-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Material</th>
+                    <th>Tipo de movimentação</th>
+                    <th>Quantidade</th>
+                    <th>Unidade</th>
+                    <th>Obra</th>
+                    <th>Responsável</th>
+                    <th>Observação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for movimentacao in movimentacoes %}
+                <tr>
+                    <td>{{ movimentacao.data|date:'d/m/Y' }}</td>
+                    <td><strong>{{ movimentacao.material.nome }}</strong></td>
+                    <td>
+                        <span class="etiqueta-movimentacao {% if movimentacao.tipo == 'perda' %}etiqueta-perda{% else %}etiqueta-utilizacao{% endif %}">
+                            {{ movimentacao.get_tipo_display }}
+                        </span>
+                    </td>
+                    <td>{{ movimentacao.quantidade_formatada }}</td>
+                    <td>{{ movimentacao.material.unidade }}</td>
+                    <td>{{ movimentacao.obra.nome }}</td>
+                    <td>{{ movimentacao.responsavel_nome }}</td>
+                    <td>{{ movimentacao.observacao|default:'—' }}</td>
+                    <td>
+                        <a href="{% url 'obra_detalhe' movimentacao.obra_id %}" class="botao-acao-tabela">
+                            Ver obra
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="movimentacoes-vazio">
+                        Nenhuma movimentação encontrada. Ajuste os filtros ou registre uma nova movimentação.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</article>
+
+{% if pagina.paginator.num_pages > 1 %}
+<nav class="paginacao-movimentacoes" aria-label="Paginação das movimentações">
+    {% if pagina.has_previous %}
+    <a href="?{% if query_sem_pagina %}{{ query_sem_pagina }}&amp;{% endif %}page={{ pagina.previous_page_number }}">Anterior</a>
+    {% endif %}
+    {% for numero in pagina.paginator.page_range %}
+    <a href="?{% if query_sem_pagina %}{{ query_sem_pagina }}&amp;{% endif %}page={{ numero }}"
+       {% if pagina.number == numero %}aria-current="page"{% endif %}>{{ numero }}</a>
+    {% endfor %}
+    {% if pagina.has_next %}
+    <a href="?{% if query_sem_pagina %}{{ query_sem_pagina }}&amp;{% endif %}page={{ pagina.next_page_number }}">Próxima</a>
+    {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

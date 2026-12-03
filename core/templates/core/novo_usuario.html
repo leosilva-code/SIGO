@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Novo usuário | SIGO{% endblock %}
+
+{% block content %}
+<section class="cabecalho-pagina cabecalho-cadastro">
+	<div>
+		<span class="rotulo-superior">ADMINISTRAÇÃO</span>
+		<h1>Novo usuário</h1>
+		<p>Cadastre um novo acesso e defina seu perfil e permissões.</p>
+	</div>
+</section>
+
+<article class="cartao cartao-formulario cartao-cadastro">
+	<form method="post" class="formulario-compras formulario-editar-usuario">
+		{% csrf_token %}
+		{% if form.non_field_errors %}
+			<div class="alerta">
+				{{ form.non_field_errors }}
+			</div>
+		{% endif %}
+
+		<div class="grade-formulario">
+			{% for field in form %}
+			<div class="grupo-campo">
+				{% if field.name == 'obras_autorizadas' %}
+					<label>{{ field.label }}</label>
+					<div class="lista-obras-autorizadas-container">
+						{{ field }}
+					</div>
+				{% elif field.name == 'ativo' %}
+					<label class="rotulo-caixa-selecao" for="{{ field.id_for_label }}">
+						{{ field.label }}
+					</label>
+					<label class="campo-caixa-selecao" for="{{ field.id_for_label }}">
+						{{ field }}
+						<span>Usuário ativo</span>
+					</label>
+				{% else %}
+					<label for="{{ field.id_for_label }}">{{ field.label }}</label>
+					{{ field }}
+				{% endif %}
+				{% if field.errors %}
+					<small class="texto-erro">{{ field.errors|join:', ' }}</small>
+				{% endif %}
+			</div>
+			{% endfor %}
+		</div>
+
+		<div class="acoes-finais">
+			<a class="botao botao-secundario" href="{% url 'usuarios' %}">Cancelar</a>
+			<button class="botao botao-primario" type="submit">CRIAR USUÁRIO</button>
+		</div>
+	</form>
+</article>
+{% endblock %}

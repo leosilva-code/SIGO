@@ -1,0 +1,74 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Criar conta | SIGO</title>
+	<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="corpo-acesso">
+	<div class="layout-acesso">
+		<section class="destaque-acesso">
+			<div class="identidade marca-acesso">
+				<img class="marca-identidade" src="{% static 'img/logosigo1.jpg' %}" alt="Logo SIGO">
+				<span>
+					<b>SIGO</b><br>
+					<small>SISTEMA INTEGRADO DE GESTÃO DE OBRAS</small>
+				</span>
+			</div>
+
+			<div class="texto-acesso">
+				<h1>Obras sob controle.<br><span>Decisões com clareza.</span></h1>
+				<p>O MELHOR SISTEMA PARA GESTÃO PARA SUA OBRA!</p>
+			</div>
+
+			<small class="rodape-acesso">© 2026 SIGO. Todos os direitos reservados.</small>
+		</section>
+
+		<section class="painel-acesso">
+			<form method="post" action="{% url 'cadastro' %}" class="cartao-acesso">
+				{% csrf_token %}
+				<h2>Crie sua conta</h2>
+				<p>Cadastre seus dados para acessar o SIGO.</p>
+
+				{% if erros_cadastro %}
+				<div class="caixa-erro">
+					{% for erro in erros_cadastro %}{{ erro }}<br>{% endfor %}
+				</div>
+				{% endif %}
+
+				<div class="campo-acesso">
+					<label for="id_nome">Nome</label>
+					<input type="text" name="nome" id="id_nome" value="{{ nome|default:'' }}" autocomplete="name" required>
+				</div>
+
+				<div class="campo-acesso">
+					<label for="id_email">E-mail</label>
+					<input type="email" name="email" id="id_email" value="{{ email|default:'' }}" autocomplete="email" required>
+				</div>
+
+				<div class="campo-acesso">
+					<label for="id_senha">Senha</label>
+					<input type="password" name="senha" id="id_senha" autocomplete="new-password" required>
+				</div>
+
+				<div class="campo-acesso">
+					<label for="id_confirmar_senha">Confirmar senha</label>
+					<input type="password" name="confirmar_senha" id="id_confirmar_senha" autocomplete="new-password" required>
+				</div>
+
+				<button type="submit" class="botao botao-primario">Criar conta</button>
+                <br>
+                <br>
+				<div class="opcoes-acesso">
+                    <br>
+					<a href="{% url 'login' %}">Já tenho uma conta</a>
+				</div>
+			</form>
+		</section>
+	</div>
+</body>
+</html>
+

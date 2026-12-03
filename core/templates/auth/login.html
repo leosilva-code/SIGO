@@ -1,0 +1,101 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar | SIGO</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="corpo-acesso">
+    <div class="layout-acesso">
+        <section class="destaque-acesso">
+            <div class="identidade marca-acesso">
+                <img class="marca-identidade" src="{% static 'img/logosigo1.jpg' %}" alt="Logo SIGO">
+                <span>
+                    <b>SIGO</b>
+                    <br>
+                    <small>SISTEMA INTEGRADO DE GESTÃO DE OBRAS</small>
+                </span>
+            </div>
+            <br><br><br><br>
+
+            <div class="texto-acesso">
+
+                <h1>
+                    Obras sob controle.
+                    <br>
+                    <span>Decisões com clareza.</span>
+                </h1>
+
+                <p>
+                    O MELHOR SISTEMA PARA GESTÃO PARA SUA OBRA!
+                </p>
+            </div>
+
+            <br>
+            <div class="espaco-foto">
+                <img src="{% static 'img/foto-login1.jpg' %}" alt="Imagem de apresentação do SIGO">
+                </div>
+            <br><br><br><br>
+            <small class="rodape-acesso"><b>© 2026 SIGO. Todos os direitos reservados.</b></small>
+        </section>
+
+        <section class="painel-acesso">
+            <form method="post" action="{% url 'login' %}" class="cartao-acesso">
+                {% csrf_token %}
+
+                {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <h2>
+                    Bem-Vindo ao SIGO
+                </h2>
+
+                <p>
+                    Entre com seus dados para continuar.
+                </p>
+
+                {% if form.errors %}
+
+                <div class="caixa-erro">
+                    Usuário/e-mail ou senha inválidos.
+                </div>
+
+                {% endif %}
+
+                <div class="campo-acesso">
+                    <label for="id_username">E-mail</label>
+                    <input type="text" name="username" id="id_username" autocomplete="username"
+                        placeholder="usuario@gmail.com" required>
+                </div>
+
+                <div class="campo-acesso">
+                    <label for="id_password">Senha</label>
+                    <input type="password" name="password" id="id_password" autocomplete="current-password"
+                        placeholder="*******" required>
+                </div>
+
+                <div class="opcoes-acesso">
+                    <a href="#">
+                        Esqueci minha senha
+                    </a>
+                    <a href="{% url 'cadastro' %}">
+                        Não tem uma conta? Cadastre-se
+                    </a>
+                </div>
+
+                <button type="submit" class="botao botao-primario">
+                    Entrar
+                </button>
+            </form>
+        </section>
+    </div>
+</body>
+
+</html>
+

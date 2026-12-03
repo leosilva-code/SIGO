@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar setor | SIGO{% endblock %}
+
+{% block content %}
+<section class="cabecalho-pagina cabecalho-cadastro">
+    <div>
+        <h1>Editar setor</h1>
+        <p>Atualize os dados e a situação do setor.</p>
+    </div>
+</section>
+
+<article class="cartao cartao-formulario cartao-cadastro">
+    <form method="post" class="formulario-compras">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="grade-formulario">
+            {% for field in form %}
+            <div class="grupo-campo">
+                {{ field.errors }}
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+            </div>
+            {% endfor %}
+        </div>
+        <div class="acoes-finais">
+            <button class="botao botao-perigo" type="submit" form="form-excluir-setor">Excluir setor</button>
+            <a class="botao botao-secundario" href="{% url 'setores' %}">Cancelar</a>
+            <button class="botao botao-primario" type="submit">Salvar alterações</button>
+        </div>
+    </form>
+    <form id="form-excluir-setor" method="post" action="{% url 'excluir_setor' setor.pk %}" onsubmit="return confirm('Deseja realmente excluir este setor?');">
+        {% csrf_token %}
+    </form>
+</article>
+{% endblock %}

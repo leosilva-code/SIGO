@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Busca | SIGO{% endblock %}
+
+{% block content %}
+<section class="cabecalho-pagina">
+    <div>
+        <span class="rotulo-superior">PESQUISA</span>
+        <h1>Buscar no sistema</h1>
+        <p>Encontre obras, fornecedores, materiais, compras e usuários.</p>
+    </div>
+</section>
+
+<article class="cartao cartao-busca">
+    {% if termo %}
+        <h2>Resultados para “{{ termo }}”</h2>
+        {% if resultados %}
+            <div class="lista-resultados-busca">
+                {% for resultado in resultados %}
+                <a class="resultado-busca" href="{{ resultado.url }}">
+                    <span class="etiqueta-busca">{{ resultado.tipo }}</span>
+                    <span>
+                        <strong>{{ resultado.nome }}</strong>
+                        <small>{{ resultado.detalhe }}</small>
+                    </span>
+                </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="painel-vazio">Nenhum resultado encontrado.</p>
+        {% endif %}
+    {% else %}
+        <p class="painel-vazio">Digite um termo para pesquisar.</p>
+    {% endif %}
+</article>
+{% endblock %}

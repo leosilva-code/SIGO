@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Nova movimentação | SIGO{% endblock %}
+
+{% block content %}
+<section class="movimentacoes-cabecalho">
+    <div>
+        <h1>Nova movimentação</h1>
+        <p>Registre uma utilização ou perda sem alterar o estoque inicial do material.</p>
+    </div>
+</section>
+
+<article class="cartao cartao-formulario cartao-cadastro formulario-movimentacao">
+    <form method="post" id="form-movimentacao-material" class="formulario-compras">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.request_id }}
+
+        <div class="grade-formulario">
+            {% for field in form %}
+            {% if field.name != 'request_id' %}
+            <div class="grupo-campo">
+                {{ field.errors }}
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+
+        <p class="estoque-selecionado" id="estoque-selecionado" aria-live="polite">
+            Selecione um material para consultar o estoque disponível.
+        </p>
+        <p class="erro-estoque-cliente" id="erro-estoque-cliente" role="alert" hidden></p>
+
+        <div class="acoes-finais">
+            <a class="botao botao-secundario" href="{% url 'movimentacoes_materiais' %}">Cancelar</a>
+            <button class="botao botao-primario" type="submit" id="registrar-movimentacao">
+                Registrar movimentação
+            </button>
+        </div>
+    </form>
+</article>
+{{ estoques_materiais|json_script:"estoques-materiais-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const materialSelect = document.getElementById('id_material');
+        const quantidadeInput = document.getElementById('id_quantidade');
+        const estoqueInfo = document.getElementById('estoque-selecionado');
+        const erroEstoque = document.getElementById('erro-estoque-cliente');
+        const form = document.getElementById('form-movimentacao-material');
+        const botao = document.getElementById('registrar-movimentacao');
+        const estoques = JSON.parse(
+            document.getElementById('estoques-materiais-data').textContent
+        );
+        const estoquePorMaterial = new Map(
+            estoques.map((item) => [String(item.id), item])
+        );
+
+        function atualizarEstoque() {
+            const estoque = estoquePorMaterial.get(materialSelect.value);
+            if (!estoque) {
+                estoqueInfo.textContent = 'Selecione um material para consultar o estoque disponível.';
+                quantidadeInput.removeAttribute('max');
+                return;
+            }
+
+            const quantidadeDisponivel = Number(estoque.estoque);
+            estoqueInfo.textContent = `Disponível: ${quantidadeDisponivel.toLocaleString('pt-BR')} ${estoque.unidade}`;
+            quantidadeInput.max = String(quantidadeDisponivel);
+        }
+
+        materialSelect.addEventListener('change', atualizarEstoque);
+        atualizarEstoque();
+
+        form.addEventListener('submit', function (event) {
+            const estoque = estoquePorMaterial.get(materialSelect.value);
+            const quantidade = Number(quantidadeInput.value);
+            if (!estoque || !Number.isFinite(quantidade) || quantidade <= 0) {
+                return;
+            }
+
+            if (quantidade > Number(estoque.estoque)) {
+                event.preventDefault();
+                erroEstoque.textContent = 'A quantidade informada é maior que o estoque disponível.';
+                erroEstoque.hidden = false;
+                quantidadeInput.focus();
+                return;
+            }
+
+            erroEstoque.hidden = true;
+            botao.disabled = true;
+            botao.textContent = 'Registrando...';
+        });
+    });
+</script>
+{% endblock %}

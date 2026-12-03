@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Fornecedores SIGO
+{% endblock %}
+
+{% block content %}
+
+<section class="cabecalho-pagina">
+    <div>
+        <span class="rotulo-superior">SUPRIMENTOS</span>
+
+        <h1>Fornecedores</h1>
+
+        <p>Gerencie os locais onde materiais são comprados.</p>
+    </div>
+
+    {% if pode_gerenciar_fornecedores %}
+    <a class="botao botao-primario" href="{% url 'novo_fornecedor' %}">+ FORNECEDOR</a>
+    {% endif %}
+</section>
+
+<form method="get" class="cartao-filtros filtro-fornecedores">
+    <div>
+        <label>Buscar</label>
+        <input name="q" value="{{ busca|default:'' }}" placeholder="Nome, CNPJ ou cidade">
+    </div>
+
+    <div>
+        <label>Categoria</label>
+        <select name="categoria">
+            <option value="">Todos</option>
+            {% for c in categorias %}
+            <option value="{{ c }}" {% if categoria_atual == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <button class="botao botao-escuro" type="submit">FILTRAR</button>
+</form>
+
+<article class="cartao">
+    <div class="cartao-tabela">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fornecedor</th>
+                    <th>CNPJ</th>
+                    <th>Telefone</th>
+                    <th>Categoria</th>
+                    <th>Endereço</th>
+                    <th>Última compra</th>
+                    {% if pode_gerenciar_fornecedores %}<th>Ação</th>{% endif %}
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for f in fornecedores %}
+                <tr>
+                    <td><b>{{ f.nome }}</b></td>
+                    <td>{{ f.cnpj }}</td>
+                    <td>{{ f.telefone|default:'-' }}</td>
+                    <td>{{ f.categoria }}</td>
+                    <td>
+                        {% if f.endereco %}{{ f.endereco }}{% endif %}
+                        {% if f.cidade %}{% if f.endereco %}, {% endif %}{{ f.cidade }}{% endif %}
+                    </td>
+                    <td>{{ f.ultima_compra|date:'d/m/Y'|default:'-' }}</td>
+                    {% if pode_gerenciar_fornecedores %}
+                    <td><a class="acao-link" href="{% url 'editar_fornecedor' f.pk %}">Editar</a></td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{% if pode_gerenciar_fornecedores %}7{% else %}6{% endif %}">Nenhum fornecedor encontrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</article>
+
+<section class="indicadores indicadores-fornecedores">
+    <article class="indicador">
+        <div class="icone-indicador indicador-verde"></div>
+        <small>Fornecedores ativos</small>
+        <strong>{{ ativos }}</strong>
+        <em>Base atual</em>
+    </article>
+
+    <article class="indicador">
+        <div class="icone-indicador indicador-azul"></div>
+        <small>Prazo médio</small>
+        <strong>3 dias</strong>
+        <em>Referência do projeto</em>
+    </article>
+
+    <article class="indicador">
+        <div class="icone-indicador indicador-laranja"></div>
+        <small>Compras no mês</small>
+        <strong>R$ {{ total_compras_agosto|floatformat:0 }}</strong>
+        <em>Agosto/2026</em>
+    </article>
+</section>
+
+{% endblock %}
+

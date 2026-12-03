@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %} Excluir usuário | SIGO{% endblock %}
+
+{% block content %}
+    <section class="cabecalho-pagina">
+        <div>
+            <span class="rotulo-superior">ADMINISTRAÇÃO</span>
+            <h1>Excluir usuário</h1>
+            <p>Confirme a remoção deste usuário do sistema.</p>
+        </div>
+    </section>
+
+    <div class="cartao">
+        <div class="formulario-compras">
+            <div class="alerta">
+                Atenção: esta ação não pode ser desfeita.
+            </div>
+                
+            <div class="grade-informacoes">
+                <div>
+                    <strong>Nome</strong><br>
+                    {{ usuario.get_full_name|default:usuario.username }}
+                </div>
+                <div>
+                    <strong>Usuário</strong><br>
+                    {{ usuario.username }}
+                </div>
+                <div>
+                    <strong>Email</strong><br>
+                    {{ usuario.email }}
+                </div>
+                <div>
+                    <strong>Perfil</strong><br>
+                    {{ usuario.perfil_sigo.perfil|default:'Consulta' }}
+                </div>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="acoes-finais">
+                    <a href="{% url 'usuarios' %}" class="botao botao-secundario">Voltar</a>
+                    <button type="submit" class="botao botao-perigo">Excluir Usuário</button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+{%extends 'base.html' %}
+
+{% block content %}
+
+{% endblock %}

@@ -1,0 +1,422 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard | SIGO{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+<section class="painel-cabecalho">
+	<div>
+		<h1>Dashboard</h1>
+		<p>Indicadores gerais de obras, setores e recursos financeiros</p>
+	</div>
+</section>
+
+<section class="painel-indicadores" aria-label="Resumo financeiro e operacional">
+	<article class="painel-indicador indicador-laranja">
+		<span>Orçamento total</span>
+		<strong>{{ orcamento_total_formatado }}</strong>
+	</article>
+
+	<article class="painel-indicador indicador-azul">
+		<span>Total gasto</span>
+		<strong>{{ total_gasto_formatado }}</strong>
+	</article>
+
+	<article class="painel-indicador indicador-verde">
+		<span>Saldo disponível</span>
+		<strong>{{ saldo_formatado }}</strong>
+	</article>
+
+	<article class="painel-indicador indicador-marinho">
+		<span>Obras ativas</span>
+		<strong>{{ obras_ativas }}</strong>
+		<div class="painel-indicador-resumo">
+			<small>{{ obras_planejadas }} planejadas</small>
+		</div>
+	</article>
+
+	<article class="painel-indicador indicador-dourado">
+		<span>Setores atendidos</span>
+		<strong>{{ setores_dados|length }}</strong>
+		<div class="painel-indicador-resumo">
+			<small>{{ setores_dados|length }} ativos</small>
+		</div>
+	</article>
+</section>
+
+{% if is_admin %}
+<section class="painel-cartao painel-configuracao-financeira">
+    <div class="painel-cabecalho">
+        <div>
+            <h2>Configuração financeira</h2>
+			<p>Defina o orçamento total. O total gasto é calculado pela soma integral dos orçamentos das obras.</p>
+        </div>
+    </div>
+
+    <form method="post" class="formulario-config-financeira" id="form-config-financeira">
+        {% csrf_token %}
+        <div class="grade-formulario two">
+            <div class="grupo-campo">
+                <label for="{{ form_config_financeira.orcamento_total.id_for_label }}">Orçamento total</label>
+                {{ form_config_financeira.orcamento_total }}
+                {% if form_config_financeira.orcamento_total.errors %}
+                    <small class="texto-erro">{{ form_config_financeira.orcamento_total.errors|join:', ' }}</small>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <div class="acoes-finais">
+            <button class="botao botao-primario" type="submit">Salvar configuração</button>
+        </div>
+    </form>
+
+	<script>
+		document.addEventListener('DOMContentLoaded', function () {
+			const input = document.getElementById('id_orcamento_total');
+			const form = document.getElementById('form-config-financeira');
+
+			if (!input || !form) {
+				return;
+			}
+
+			// Formata o orçamento para exibição.
+			const formatBudget = (value, initial = false) => {
+				let texto = String(value ?? '').trim();
+				if (!texto) {
+					return '';
+				}
+
+				const comSinal = texto.startsWith('-');
+				texto = comSinal ? texto.slice(1) : texto;
+
+				if (initial && !texto.includes(',') && /\.\d{1,2}$/.test(texto)) {
+					texto = texto.replace(/\.(\d{1,2})$/, ',$1');
+				}
+
+				const partes = texto.split(',');
+				const inteira = (partes[0] || '').replace(/\D/g, '');
+				const decimal = (partes[1] || '').replace(/\D/g, '').slice(0, 2);
+				const inteiraFormatada = (inteira || '0').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+				const manterVirgula = partes.length > 1;
+				const valorFormatado = manterVirgula
+					? `${inteiraFormatada},${decimal}`
+					: inteiraFormatada;
+
+				return `${comSinal ? '-' : ''}${valorFormatado}`;
+			};
+
+			// Normaliza o orçamento antes do envio.
+			const normalizeBudget = (value) => {
+				const texto = String(value ?? '').trim();
+				if (!texto) {
+					return '';
+				}
+
+				const comSinal = texto.startsWith('-');
+				const semSinal = comSinal ? texto.slice(1) : texto;
+				const partes = semSinal.split(',');
+				const inteira = (partes[0] || '').replace(/\D/g, '') || '0';
+				const decimal = (partes[1] || '').replace(/\D/g, '').slice(0, 2);
+				const valor = decimal ? `${inteira}.${decimal}` : inteira;
+
+				return `${comSinal ? '-' : ''}${valor}`;
+			};
+
+			if (input.value) {
+				input.value = formatBudget(input.value, true);
+			}
+
+			input.addEventListener('input', function () {
+				// Preserva a posição do cursor durante a formatação.
+				const cursor = this.selectionStart ?? this.value.length;
+				const prefixo = this.value.slice(0, cursor);
+				const digitosAntes = (prefixo.match(/\d/g) || []).length;
+				const virgulaAntes = prefixo.includes(',');
+				this.value = formatBudget(this.value);
+
+				let novaPosicao = 0;
+				let digitosEncontrados = 0;
+				while (novaPosicao < this.value.length && digitosEncontrados < digitosAntes) {
+					if (/\d/.test(this.value[novaPosicao])) {
+						digitosEncontrados += 1;
+					}
+					novaPosicao += 1;
+				}
+				if (virgulaAntes && this.value.includes(',')) {
+					novaPosicao = Math.max(novaPosicao, this.value.indexOf(',') + 1);
+				}
+				this.setSelectionRange(novaPosicao, novaPosicao);
+			});
+
+			form.addEventListener('submit', function () {
+				// Envia o valor sem máscara.
+				input.value = normalizeBudget(input.value);
+			});
+		});
+	</script>
+</section>
+{% endif %}
+
+<section class="painel-secoes">
+	<article class="painel-cartao painel-gastos">
+		<div class="painel-cabecalho">
+			<div>
+				<h2>Evolução dos gastos</h2>
+				<p>Orçamentos das obras por mês de início</p>
+			</div>
+			<span class="selo-ano">{{ ano_grafico }}</span>
+		</div>
+
+		{# Serializa os dados do Django como JSON seguro para o gráfico do navegador. #}
+		{{ grafico_meses|json_script:"dashboard-gastos-json" }}
+		<div id="grafico-gastos-apex" class="grafico-gastos-apex" aria-label="Gráfico mensal de gastos do SIGO"></div>
+	</article>
+
+	<article class="painel-cartao painel-setores">
+		<h2>Andamento por Setor</h2>
+		<div class="lista-progresso-setores">
+			{% for item in setores_dados|slice:":3" %}
+			<div class="linha-progresso-setor">
+				<div class="rotulo-progresso-setor">
+					<strong>{{ item.setor }}</strong>
+					<small>{{ item.quantidade }} obra{{ item.quantidade|pluralize }}</small>
+					<b>{% widthratio item.quantidade obras_ativas 100 %}%</b>
+				</div>
+				<div class="trilha-progresso-setor">
+					<span style="width: {% widthratio item.quantidade obras_ativas 100 %}%"></span>
+				</div>
+			</div>
+			{% empty %}
+			<p class="painel-vazio">Nenhum setor cadastrado.</p>
+			{% endfor %}
+		</div>
+
+		<div class="cabecalho-alertas">Alertas recentes</div>
+		<ul class="painel-alertas">
+			<li><i class="ponto-alerta alerta-vermelho"></i><span>{{ materiais_estoque_baixo }} material{{ materiais_estoque_baixo|pluralize }} com estoque baixo</span></li>
+			<li><i class="ponto-alerta alerta-laranja"></i><span>1 pagamento pendente</span></li>
+			<li><i class="ponto-alerta alerta-azul"></i><span>1 etapa próxima do prazo</span></li>
+		</ul>
+	</article>
+</section>
+
+<script src="{% static 'js/apexcharts.min.js' %}"></script>
+<script>
+	document.addEventListener('DOMContentLoaded', function () {
+		const container = document.getElementById('grafico-gastos-apex');
+		const dadosEl = document.getElementById('dashboard-gastos-json');
+
+		if (!container || !dadosEl) {
+			return;
+		}
+
+		const dados = JSON.parse(dadosEl.textContent || '[]');
+		if (!Array.isArray(dados) || !dados.length) {
+			container.innerHTML = '<div class="painel-vazio">Nenhum dado financeiro disponível.</div>';
+			return;
+		}
+
+		if (window.sigoDashboardChart) {
+			window.sigoDashboardChart.destroy();
+		}
+
+		const valorOrcamento = Number('{{ orcamento_total|floatformat:"2" }}'.replace(',', '.')) || 0;
+		const gastoSeries = dados.map((item) => Number(item.gasto) || 0);
+		const orcamentoSeries = dados.map(() => valorOrcamento);
+		const maiorGastoMensal = Math.max(...gastoSeries, 1);
+		const maiorOrcamento = Math.max(...orcamentoSeries, 1);
+		const eixoMesAtual = dados.findIndex((item) => item.atual);
+		const formatarValorEixo = (valor) => new Intl.NumberFormat('pt-BR', {
+			notation: 'compact',
+			maximumFractionDigits: 1,
+			style: 'currency',
+			currency: 'BRL',
+		}).format(valor);
+
+		window.sigoDashboardChart = new ApexCharts(container, {
+			series: [
+				{
+					name: 'Orçamento das obras',
+					type: 'area',
+					data: gastoSeries,
+				},
+				{
+					name: 'Orçamento',
+					type: 'line',
+					data: orcamentoSeries,
+				},
+			],
+			chart: {
+				type: 'line',
+				height: 340,
+				toolbar: { show: false },
+				fontFamily: 'Arial, Helvetica, sans-serif',
+				zoom: { enabled: false },
+				animations: {
+					enabled: true,
+					animateGradually: { enabled: true, delay: 120 },
+					dynamicAnimation: { enabled: true, speed: 450 },
+				},
+				background: 'transparent',
+			},
+			stroke: {
+				curve: 'smooth',
+				width: [4, 2],
+				dashArray: [0, 6],
+			},
+			fill: {
+				type: ['gradient', 'solid'],
+				opacity: [0.18, 0.02],
+				gradient: {
+					shade: 'light',
+					type: 'vertical',
+					shadeIntensity: 0.35,
+					gradientToColors: ['#087f78'],
+					opacityFrom: 0.35,
+					opacityTo: 0.02,
+					stops: [0, 100],
+				},
+			},
+			colors: ['#087f78', '#c58b32'],
+			markers: {
+				size: [3, 4],
+				colors: ['#087f78', '#c58b32'],
+				strokeWidth: 0,
+				hover: {
+					size: 7,
+				},
+			},
+			legend: {
+				position: 'top',
+				horizontalAlign: 'left',
+				fontSize: '11px',
+				fontWeight: 700,
+				offsetY: -10,
+				labels: { colors: '#47525a' },
+				markers: { radius: 5 },
+			},
+			grid: {
+				show: true,
+				borderColor: '#e9eeec',
+				strokeDashArray: 3,
+				xaxis: { lines: { show: false } },
+				yaxis: { lines: { show: true } },
+			},
+			xaxis: {
+				categories: dados.map((item) => item.abreviacao || item.nome),
+				tickPlacement: 'on',
+				labels: {
+					style: {
+						colors: '#5f6b75',
+						fontSize: '11px',
+						fontWeight: 700,
+					},
+				},
+				axisBorder: { show: false },
+				axisTicks: { show: false },
+			},
+			// Usa escalas independentes para manter ambas as séries legíveis.
+			yaxis: [
+				{
+					seriesName: 'Orçamento das obras',
+					min: 0,
+					max: maiorGastoMensal * 1.15,
+					title: {
+						text: 'Gasto mensal',
+						style: { color: '#087f78', fontSize: '10px', fontWeight: 700 },
+					},
+					labels: {
+						formatter: formatarValorEixo,
+						style: { colors: '#087f78', fontSize: '11px' },
+					},
+				},
+				{
+					seriesName: 'Orçamento',
+					opposite: true,
+					min: 0,
+					max: maiorOrcamento * 1.15,
+					title: {
+						text: 'Orçamento total',
+						style: { color: '#a87523', fontSize: '10px', fontWeight: 700 },
+					},
+					labels: {
+						formatter: formatarValorEixo,
+						style: { colors: '#a87523', fontSize: '11px' },
+					},
+				},
+			],
+			dataLabels: { enabled: false },
+			tooltip: {
+				shared: true,
+				intersect: false,
+				theme: 'dark',
+				style: {
+					fontSize: '11px',
+				},
+				y: {
+					formatter: function (valor) {
+						return new Intl.NumberFormat('pt-BR', {
+							style: 'currency',
+							currency: 'BRL',
+							minimumFractionDigits: 2,
+							maximumFractionDigits: 2,
+						}).format(valor);
+					},
+				},
+				custom: function ({ series, seriesIndex, dataPointIndex, w }) {
+					const item = dados[dataPointIndex] || {};
+					const gasto = Number(series[0]?.[dataPointIndex] || 0);
+					const orcamento = Number(series[1]?.[dataPointIndex] || 0);
+					const saldo = orcamento - gasto;
+
+					return `
+						<div class="apex-tooltip-premium">
+							<div class="apex-tooltip-premium__titulo">${item.nome || 'Mês'}</div>
+							<div class="apex-tooltip-premium__linha"><span>Gasto</span><strong>${item.gasto_formatado || new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'}).format(gasto)}</strong></div>
+							<div class="apex-tooltip-premium__linha"><span>Orçamento</span><strong>${item.orcamento_formatado || new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'}).format(orcamento)}</strong></div>
+							<div class="apex-tooltip-premium__linha"><span>Saldo</span><strong>${item.saldo_formatado || new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'}).format(saldo)}</strong></div>
+						</div>
+					`;
+				},
+			},
+			states: {
+				hover: {
+					filter: { type: 'darken', value: 0.06 },
+				},
+			},
+			annotations: {
+				points: eixoMesAtual >= 0 ? [{
+					x: eixoMesAtual,
+					y: gastoSeries[eixoMesAtual],
+					seriesIndex: 0,
+					marker: {
+						size: 6,
+						fillColor: '#ffb43b',
+						strokeColor: '#fff',
+						strokeWidth: 2,
+					},
+				}] : [],
+			},
+			responsive: [{
+				breakpoint: 640,
+				options: {
+					chart: { height: 285 },
+					legend: { fontSize: '10px', offsetY: -6 },
+					xaxis: {
+						labels: {
+							rotate: 0,
+							rotateAlways: false,
+							style: { fontSize: '9px' },
+						},
+					},
+				},
+			}],
+		});
+
+		window.sigoDashboardChart.render();
+	});
+</script>
+</div>
+{% endblock %}

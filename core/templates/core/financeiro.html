@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Financeiro | SIGO{% endblock %}
+
+{% block content %}
+{# Cabeçalho da página de financeiro com visão geral da gestão financeira do sistema. #}
+<section class="painel-cabecalho">
+    <div>
+        <h1>Financeiro e despesas</h1>
+        <p>Acompanhe orçamento, compras e despesas por setor.</p>
+    </div>
+</section>
+
+{# Resumo financeiro com orçamento, gasto total e saldo disponível para decisão rápida. #}
+<section class="painel-indicadores financeiro-indicadores" aria-label="Resumo financeiro">
+    <article class="painel-indicador indicador-laranja">
+        <span>Orçamento total</span>
+        <strong>{{ orcamento_total_formatado }}</strong>
+    </article>
+    <article class="painel-indicador indicador-azul">
+        <span>Total gasto</span>
+        <strong>{{ total_gasto_formatado }}</strong>
+    </article>
+    <article class="painel-indicador indicador-verde">
+        <span>Saldo disponível</span>
+        <strong>{{ saldo_formatado }}</strong>
+    </article>
+</section>
+
+{# Tabela com os registros financeiros enviados por filtros. #}
+<section class="painel-cartao financeiro-lista">
+    <div class="painel-cabecalho">
+        <div>
+            <h2>Despesas registradas</h2>
+            <p>Filtre compras e despesas por descrição, setor, categoria ou fornecedor.</p>
+        </div>
+    </div>
+
+    <form method="get" class="filtros-financeiro">
+        <label>Buscar
+            <input type="search" name="busca" value="{{ busca }}" placeholder="Produto, categoria ou fornecedor">
+        </label>
+        <label>Descrição
+            <input type="search" name="descricao" value="{{ descricao_atual }}" placeholder="Produto ou despesa">
+        </label>
+        <label>Setor
+            <select name="setor">
+                <option value="">Todos</option>
+                {% for setor in setores %}<option value="{{ setor.pk }}" {% if setor_atual == setor.pk|stringformat:'s' %}selected{% endif %}>{{ setor.nome }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Categoria
+            <select name="categoria">
+                <option value="">Todas</option>
+                {% for categoria in categorias %}<option value="{{ categoria }}" {% if categoria_atual == categoria %}selected{% endif %}>{{ categoria }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Fornecedor
+            <select name="fornecedor">
+                <option value="">Todos</option>
+                {% for fornecedor in fornecedores %}<option value="{{ fornecedor.pk }}" {% if fornecedor_atual == fornecedor.pk|stringformat:'s' %}selected{% endif %}>{{ fornecedor.nome }}</option>{% endfor %}
+            </select>
+        </label>
+        <button class="botao botao-primario" type="submit">Filtrar</button>
+    </form>
+
+    {% if registros %}
+    <div class="cartao-tabela cartao-tabela-materiais cartao-tabela-financeiro">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Descrição</th>
+                    <th>Setor</th>
+                    <th>Categoria</th>
+                    <th>Fornecedor</th>
+                    <th>Valor total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for registro in registros %}
+                <tr>
+                    <td>{{ registro.data_exibicao }}</td>
+                    <td>{{ registro.descricao }}</td>
+                    <td>{{ registro.setor }}</td>
+                    <td>{{ registro.categoria }}</td>
+                    <td>{{ registro.fornecedor|default:'-' }}</td>
+                    <td>{{ registro.valor_formatado }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="painel-vazio">Nenhuma despesa encontrada para os filtros informados.</p>
+    {% endif %}
+</section>
+{% endblock %}
+
+

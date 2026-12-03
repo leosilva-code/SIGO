@@ -1,0 +1,158 @@
+
+{% extends 'base.html' %}
+
+{% block title %}
+Materiais | SIGO
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Atualiza os filtros da lista de materiais.
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('filtro-materiais');
+        const busca = document.getElementById('busca-material');
+        const categoria = document.getElementById('categoria-material');
+
+        if (!form) {
+            return;
+        }
+
+        categoria.addEventListener('change', function () {
+            form.submit();
+        });
+
+        // Envia a busca ao pressionar Enter.
+        busca.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                form.submit();
+            }
+        });
+    });
+</script>
+{% endblock %}
+
+{% block content %}
+
+<section class="cabecalho-pagina cabecalho-pagina-materiais">
+    <div>
+        <h1>Materiais e movimentações</h1>
+        <p>Controle entradas, utilizações, perdas e quantidade em estoque.</p>
+    </div>
+    <div class="acoes-cabecalho-materiais">
+        {% if is_admin %}
+        <details class="novo-material">
+            <summary class="botao botao-primario">Novo material +</summary>
+            <button class="botao botao-secundario cancelar-novo-material" type="button"
+                onclick="this.closest('.novo-material').removeAttribute('open')">
+                Cancelar
+            </button>
+            <form method="post" class="formulario-novo-material">
+                {% csrf_token %}
+                <div class="grade-formulario">
+                    {% for field in form %}
+                    <label class="grupo-campo">
+                        <span>{{ field.label }}</span>
+                        {{ field }}
+                        {% if field.errors %}<small class="texto-erro">{{ field.errors|striptags }}</small>{% endif %}
+                    </label>
+                    {% endfor %}
+                </div>
+                <button class="botao botao-primario" type="submit">Salvar material</button>
+            </form>
+        </details>
+        {% endif %}
+        {% if pode_registrar_movimentacao %}
+        <a href="{% url 'nova_movimentacao_material' %}" class="botao botao-primario">
+            + Registrar movimentação
+        </a>
+        {% endif %}
+        <a href="{% url 'movimentacoes_materiais' %}" class="botao botao-secundario">
+            Ver movimentações
+        </a>
+    </div>
+</section>
+
+<form method="get" class="cartao-filtros filtros-materiais" id="filtro-materiais">
+
+    <div class="campo-material">
+        <label for="busca-material">Buscar material</label>
+        <input id="busca-material" type="search" name="busca" value="{{ busca|default:'' }}" placeholder="Buscar material...">
+    </div>
+
+    <div class="campo-material">
+        <label for="categoria-material">Categoria</label>
+        <select id="categoria-material" name="categoria">
+            <option value="">Nome da categoria</option>
+            {% for categoria in categorias %}
+            <option value="{{ categoria }}" {% if categoria_atual == categoria %} selected {% endif %}>
+                {{ categoria }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+</form>
+
+<article class="cartao">
+    <div class="cartao-tabela cartao-tabela-materiais">
+        <table>
+            <thead>
+                <tr>
+                    <th>Material</th>
+                    <th>Categoria</th>
+                    {% if sigo_financeiro %}<th>Valor unitário</th>{% endif %}
+                    <th>Comprado</th>
+                    <th>Quantidade</th>
+                    <th>Unidade</th>
+                    <th>Situação</th>
+                    {% if is_admin %}<th>Ações</th>{% endif %}
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in materiais %}
+                <tr>
+                    <td>
+                        <b>{{ item.material.nome }}</b>
+                    </td>
+                    <td>{{ item.material.categoria }}</td>
+                    {% if sigo_financeiro %}<td>R$ {{ item.material.valor|floatformat:2 }}</td>{% endif %}
+                    <td>{{ item.total_comprado_formatado }}</td>
+                    <td>{{ item.saldo_formatado }}</td>
+                    <td>{{ item.material.unidade }}</td>
+                    <td>
+                        {% if item.estoque_baixo %}
+                        <span class="status-material baixo">Estoque baixo</span>
+                        {% else %}
+                        <span class="status-material ok">Regular</span>
+                        {% endif %}
+                    </td>
+                    {% if is_admin %}
+                    <td>
+                        <div class="acoes-na-linha">
+                            <a href="{% url 'editar_material' item.material.id %}" class="botao-acao-tabela">
+                                Editar
+                            </a>
+                            <form method="post" action="{% url 'excluir_material' item.material.id %}" class="formulario-na-linha">
+                                {% csrf_token %}
+                                <button type="submit" class="botao-acao-tabela botao-perigo-acao"
+                                    onclick="return confirm('Excluir este material?');">
+                                    Excluir
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{% if is_admin and sigo_financeiro %}8{% elif is_admin or sigo_financeiro %}7{% else %}6{% endif %}">Nenhum material encontrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</article>
+
+{% endblock %}

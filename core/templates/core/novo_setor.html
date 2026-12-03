@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Novo setor | SIGO{% endblock %}
+
+{% block content %}
+<section class="cabecalho-pagina cabecalho-cadastro">
+    <div>
+        <h1>Novo setor</h1>
+        <p>Cadastre uma área organizacional da empresa.</p>
+    </div>
+</section>
+
+<article class="cartao cartao-formulario cartao-cadastro">
+    <form method="post" class="formulario-compras">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="grade-formulario">
+            {% for field in form %}
+            <div class="grupo-campo">
+                {{ field.errors }}
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+            </div>
+            {% endfor %}
+        </div>
+        <div class="acoes-finais">
+            <a class="botao botao-secundario" href="{% url 'setores' %}">Cancelar</a>
+            <button class="botao botao-primario" type="submit">Cadastrar setor</button>
+        </div>
+    </form>
+</article>
+{% endblock %}
