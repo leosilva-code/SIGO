@@ -111,6 +111,32 @@ Acesse: `http://127.0.0.1:8000/`
 
 ---
 
+## Demonstração do sistema
+
+### Tela de login
+![Tela de login](screenshots/Login-Sigo.png)
+
+### Home
+![Home](screenshots/Home-Sigo.png)
+
+### Dashboard
+![Dashboard](screenshots/Dashboard-Sigo.png)
+
+### Gerenciamento de obras
+![Gerenciamento de obras](screenshots/Obras1-Sigo.png)
+
+### Edição de obras
+![Edição de obras](screenshots/Obras2-Sigo.png)
+
+### Movimentação
+![Movimentação](screenshots/estoque.png)
+
+### Movimentação de Materiais
+![Movimentação de Materiais](screenshots/Materiais-Movimentação-Sigo.png)
+
+### Assistente de inteligência artificial
+![Assistente de IA](screenshots/IA-Sigo.png)
+
 **Desenvolvimento:** Leonardo Silva
 
 **GitHub:** [@leosilva-code](https://github.com/leosilva-code)
